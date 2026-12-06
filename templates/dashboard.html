@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div><div class="eyebrow">YOUR JOB SEARCH</div><h1 class="page-title">Dashboard</h1><p class="text-muted mb-0">A clear view of your applications and next steps.</p></div>
+<a class="btn btn-primary" href="{{ url_for('new_application') }}">＋ Add application</a></div>
+<div class="row g-3 mb-4">
+<div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Total applications</div><div class="stat-number">{{ total }}</div><div class="stat-foot">All tracked roles</div></div></div>
+<div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Response rate</div><div class="stat-number">{{ response_rate }}%</div><div class="stat-foot">Beyond initial application</div></div></div>
+<div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Interviews / stages</div><div class="stat-number">{{ counts['SCREEN'] + counts['TECH'] + counts['HM'] }}</div><div class="stat-foot">Screen, technical and hiring manager</div></div></div>
+<div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Offers</div><div class="stat-number">{{ counts['OFFER'] + counts['ACCEPTED'] }}</div><div class="stat-foot">Offers and accepted roles</div></div></div>
+</div>
+<div class="row g-4">
+<div class="col-lg-8"><div class="panel-card h-100"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="section-title">Recent applications</h2><a href="{{ url_for('applications') }}">View all →</a></div>
+{% if apps %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Role / company</th><th>Stage</th><th>Added</th></tr></thead><tbody>
+{% for a in apps %}<tr><td><a class="fw-semibold text-dark" href="{{ url_for('application_detail', app_id=a.id) }}">{{ a.role_title }}</a><div class="small text-muted">{{ a.company }} · {{ a.location or 'Location not set' }}</div></td><td><span class="stage stage-{{ a.stage|lower }}">{{ a.stage }}</span></td><td class="small text-muted">{{ a.created_at[:10] }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><div class="empty-icon">↗</div><h3 class="h5">Start tracking your search</h3><p class="text-muted">Add your first job application to see it here.</p><a class="btn btn-primary" href="{{ url_for('new_application') }}">Add first application</a></div>{% endif %}
+</div></div>
+<div class="col-lg-4"><div class="panel-card h-100"><h2 class="section-title mb-3">Upcoming tasks</h2>
+{% if tasks %}{% for t in tasks %}<div class="task-row"><div class="task-dot"></div><div><div class="fw-semibold">{{ t.title }}</div><div class="small text-muted">{{ t.role_title }} · {{ t.company }}</div><div class="small text-primary">{{ t.due_at|replace('T',' ') }}</div></div></div>{% endfor %}{% else %}<p class="text-muted small">No pending tasks. Add reminders from an application detail page.</p>{% endif %}
+</div></div></div>
+<div class="panel-card mt-4"><div class="d-flex justify-content-between"><h2 class="section-title">Application pipeline</h2><a href="{{ url_for('reports') }}">View analytics →</a></div><div class="pipeline-grid mt-3">
+{% for s in stages %}<div class="pipeline-item"><span class="small text-muted">{{ s }}</span><strong>{{ counts[s] }}</strong></div>{% endfor %}
+</div></div>
+{% endblock %}
